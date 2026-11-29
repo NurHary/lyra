@@ -33,30 +33,30 @@
 #ifdef LYCON_IMPL_
 #include <stdio.h>
 void
-    lycon_testos(){
-    #ifdef LYOS_WINDOWS32
+lycon_testos(){
+#ifdef LYOS_WINDOWS32
     fprintf(stderr, "CON WINDOW32 IS ON\n");
-    #endif // LYOS_WINDOWS32
+#endif // LYOS_WINDOWS32
     
-    #ifdef LYOS_WINDOWS64
+#ifdef LYOS_WINDOWS64
     fprintf(stderr, "CON WINDOW64 IS ON\n");
-    #endif // LYOS_WINDOWS64
+#endif // LYOS_WINDOWS64
     
-    #ifdef LYOS_LINUX
+#ifdef LYOS_LINUX
     fprintf(stderr, "CON LINUX IS ON\n");
-    #endif // LYOS_LINUX
+#endif // LYOS_LINUX
     
-    #ifdef LYOS_APPLE
+#ifdef LYOS_APPLE
     fprintf(stderr, "CON APPLE IS ON\n");
-    #endif // LYOS_APPLE
+#endif // LYOS_APPLE
     
-    #ifdef LYOS_UNIX
+#ifdef LYOS_UNIX
     fprintf(stderr, "CON UNIX IS ON\n");
-    #endif // LYOS_UNIX
+#endif // LYOS_UNIX
     
-    #ifdef LYOS_POSIX
+#ifdef LYOS_POSIX
     fprintf(stderr, "CON POSIX IS ON\n");
-    #endif // LYOS_POSIX
+#endif // LYOS_POSIX
 }
 
 
