@@ -1,4 +1,4 @@
-// NAME:  lstr.h
+// NAME:  lystr.h
 // DESC:  Lyra Strings With Small String Optimization
 //        and written length with offset values.
 
@@ -27,41 +27,41 @@
 typedef union {
   struct {char str [LYC_SSOMINSZS]; size_t count, offset; } sml;
   struct {char* str; size_t count, offset; }lng;
-}lstr;
+}lystr;
 
 //! Create new strings with value of (*s)
-lstr
-lstr_new(const char* s);
+lystr
+lystr_new(const char* s);
 
 //! Slices (*str) with value of (r) for right and (l) for left
-lstr
-lstrSlices(lstr* str, int r, int l);
+lystr
+lystrSlices(lystr* str, int r, int l);
 
 //! Trim (*str) from space [isspace()] from left and right
 void
-lstrTrim(lstr* str);
+lystrTrim(lystr* str);
 
-//! Split (*str) with (sep) as splittimg point, return *trimmed* lstr
+//! Split (*str) with (sep) as splittimg point, return *trimmed* lystr
 //! after the (sep) while the (*str) will max to the (sep) position
-lstr
-lstrSplit(lstr* str, char sep);
+lystr
+lystrSplit(lystr* str, char sep);
 
-//! Split (*str) with (sep) as splittimg point, return *trimmed* lstr
+//! Split (*str) with (sep) as splittimg point, return *trimmed* lystr
 //! start at 0 before (sep) while the (*str) will start after (sep) position
-lstr
-lstrSplitR(lstr* str, char sep, char p);
+lystr
+lystrSplitR(lystr* str, char sep, char p);
 
-//! split string (*str) and (sep) as seperator then make list of lstr
+//! split string (*str) and (sep) as seperator then make list of lystr
 //! based on how many (sep) encountered
-lstr*
-lstrSplitMulti(lstr* str, char sep, size_t rlen);
+lystr*
+lystrSplitMulti(lystr* str, char sep, size_t rlen);
 
 //! Free 
 void
-lstr_multifree(lstr* str, size_t amnt);
+lystr_multifree(lystr* str, size_t amnt);
 
 void
-lstr_free(lstr* str);
+lystr_free(lystr* str);
 
 
 #endif // LYSTR_H_

@@ -13,6 +13,6 @@
 typedef struct {
   char* str;
   size_t count, offset;
-}lstrv;
+}lystrv;
 
 #endif // LYSTRV_H_

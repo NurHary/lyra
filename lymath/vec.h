@@ -37,8 +37,9 @@
 #define v2phdiv ly_v2phdiv
 #endif  // LY_NO_SHORT_NAMES
 
+#ifndef LYVECTOR_STRUCT_
+#define LYVECTOR_STRUCT_VER 0.01f
 // Data Declarations //
-
 typedef union {
   struct {
     float x, y;
@@ -86,6 +87,10 @@ typedef v3i v3b;
 typedef v4i v4b;
 
 typedef v4 quaternion; // quaternion
+
+#endif // LYVECTOR_STRUCT_
+
+// TODO: RENAME FUNCTIONS
 
 // Operations Declarations //
 // // Standard Operations V2 // //
