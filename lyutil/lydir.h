@@ -1,8 +1,21 @@
 // NAME:  lydir.h
 // DESC:  lyra directory handler / wrapper for windows and linux (MacOs Later)
 
+//~ NOTES(KillingWhales): Next To Do
+// TODO(KillingWhales): Add More info on lydir for examples:
+// 1. Hidden Files
+// 2. File Extensions
+// 3. Last Edited
+// 4. ETC
+// TODO(KillingWhales): Add Implementaton For Macos (Posix or non)
+// TODO(KillingWhales): Fungsi Get Full Path
+// TODO(KillingWhales): Meningkatkan Dokumentasi
+//~ END OF NOTES(KillingWhales) (30-09-2026)
+
 #ifndef LYDIR_H_
 #define LYDIR_H_
+
+#define ___LYDIR_VER___ 0.01f
 
 #ifdef LYCONFIG
 #include "LYCONFIG"
@@ -25,6 +38,8 @@
 #include <windows.h>
 #endif // _WIN32
 
+// TODO: Menambahkan Atribut - Atribut lainnya
+
 typedef enum {
     LYDIR_FILE,
     LYDIR_DIR,
@@ -45,19 +60,17 @@ typedef struct{
     int dfd;
 #endif // __linux
     char* fname;
+    char* fext; // TO IMPLEMENT
     LYDIR_FILETYPE ftype;
+    int8_t ok: 3;
+    int8_t is_hidden : 1; // TO IMPLEMENT
 }lydir;
-
-// Lyra Directory entries
-typedef struct {
-    char* name;
-}lydirent;
 
 
 void
 lydir_opendir(lydir* ld, char* path);
 
-int
+void
 lydir_readdir(lydir* ld);
 
 void
@@ -68,6 +81,18 @@ lydir_mkdir(char* name);
 
 void
 lydir_rmdir(char* name);
+
+void
+lydir_getffilepath(lydir* ld, char* buf);
+
+void
+lydir_getfdirpath(lydir* ld, char* buf);
+
+int
+lydir_isfileexist(lydir* ld, const char* file);
+
+void
+lydir_searchfile(lydir* ld, const char* file);
 
 #endif // LYDIR_H_
 
@@ -93,7 +118,7 @@ lydir_opendir(lydir* ld, char* path){
 #endif // __linux
 }
 
-int
+void
 lydir_readdir(lydir* ld){
 #ifdef _WIN32
     if (ld->state == 0) {
@@ -120,7 +145,8 @@ lydir_readdir(lydir* ld){
                 fprintf(stderr, "LYDIR ERROR: FindNextFileA failed (%lu)\n",
                         (unsigned long)err);
             }
-            return 0;
+            ld->ok = 0
+                return;
         }
     }
     
@@ -130,8 +156,9 @@ lydir_readdir(lydir* ld){
     else
         ld->ftype = LYDIR_FILE;
     
-    return 1;
-#endif
+    ld->ok = 1;
+    return;
+#endif // _WIN32
     
 #ifdef __linux 
     if (ld->data = readdir(ld->handle)) {
@@ -139,7 +166,8 @@ lydir_readdir(lydir* ld){
         struct stat buffer;
         if (fstatat(ld->dfd, ld->data->d_name, &buffer, AT_SYMLINK_NOFOLLOW) == -1) {
             perror("LYDIR ERROR: dirent opendir fstatat| ");
-            return 2; // 2 means continue
+            ld->ok = 2; // 2 means continue
+            return; 
         }
         if (S_ISDIR(buffer.st_mode)){
             ld->ftype = LYDIR_DIR;
@@ -148,9 +176,11 @@ lydir_readdir(lydir* ld){
         } else if (S_ISLNK(buffer.st_mode)){
             ld->ftype = LYDIR_LINK;
         }
-        return 1;
+        ld->ok = 1;
+        return;
     };
-    return 0;
+    ld->ok = 0;
+    return;
 #endif // __linux 
 }
 
