@@ -14,8 +14,8 @@
 #ifndef LYCON_H_
 #define LYCON_H_
 
-//~ SEGMENT: MODULE CONFIG (05-12-2026)
-#define LYCON_VER_ 0.02f // 
+//~ SEGMENT: MODULE CONFIG
+#define LYCON_VER_ 0.02f // (05-12-2026)
 
 #ifdef LYCONFIG
 #include LYCONFIG
