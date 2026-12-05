@@ -25,6 +25,7 @@ The most used
 
 <details>
 <summary>Macros Config</summary>
+
 ## Macros Config
 macros config almost differ from each modules, but they all share the same pattern:
 - ```LY<MODULES>C_<CONFIG>```: for spesific modules configuration
