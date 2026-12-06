@@ -8,6 +8,25 @@
 // TODO(KillingWhales): Test On Windows and cpp compilers
 //~ END OFNOTE(KillingWhales) (30-09-2026)
 
+
+//~ SEGMENT: DOCUMENTATION & DOCUMENTATION CONVENTION
+
+//% READ BEFORE USING:
+//% ALWAYS USE lystr_access(&lystr) to access any lystr.
+
+//= - s     : stand for c null terminated string 
+//= - str   : stand for lystr
+//= - len   : stand for input length
+//= - *<any>: stand for pointer to <any>, most of the times it meant 
+//=           that the value are going to be changed from operation / function
+//= - rlen  : stand for return length
+
+//0 Any Documentation in Segment Declaration must only inform about how to use the function and struct
+//0 Any Documentation in Segment Implementation must only inform about how the implementation of function works
+//0 Any TODO comment must include nickname of the person who wrote it, examples: `TODO(KillingWhales):`
+
+//~ SEGMENT: PRELUDE
+
 #if (__STDC_VERSION__ <= 199900l)
 #error "lyra library can only be used on std c >= 99"
 #endif
@@ -17,7 +36,7 @@
 
 //~ SEGMENT CONFIGURATION
 
-#define LYSTR_VER_ 0.02f // (05-12-2026)
+#define LYSTR_VER_ 0.02f // (06-12-2026)
 
 #ifdef LYCONFIG
 #include LYCONFIG
@@ -41,6 +60,7 @@
 // TODO(KillingWhales)
 #endif // defined(LYC_USEARENA) || defined(LYSTRC_USEARENA)
 
+
 //~ SEGMENT: STRUCT DECLARATION
 
 #include <stddef.h>
@@ -59,6 +79,7 @@ typedef struct lystr{
 	const size_t cap;
 	int8_t islong : 1; // apabila ada tambahan field lagi
 }lystr;
+
 
 
 //~ SEGMENT: FUNCTION DECLARATION
@@ -83,6 +104,9 @@ char*
 lystr_access(lystr* str);
 
 //! Slices (*str) with value of (l) for left and (r) for right
+//` lystr str = lystr_new("Uji Coba");
+//` lystrSlices(&str, 1, 4); // Uji Coba\0, move left 1 and right 4.
+//` //                           ^   ^
 void
 lystrSlices(lystr* str, int l, int r);
 
@@ -98,16 +122,17 @@ lystrSplit(lystr* str, char sep);
 //! Split (*str) with (sep) as splittimg point, return *trimmed* lystr
 //! start at 0 before (sep) while the (*str) will start after (sep) position
 lystr
-lystrSplitR(lystr* str, char sep, char p);
+lystrSplitR(lystr* str, char sep);
 
 //! split string (*str) and (sep) as seperator then make list of lystr
-//! based on how many (sep) encountered
+//! based on how many (sep) encountered, pass (rlen) to get the information
+//! abont count of the lists
 lystr*
-lystrSplitMulti(lystr* str, char sep, size_t rlen);
+lystrSplitMulti(lystr* str, char sep, size_t* rlen);
 
-//! Free 
+//! Free s
 void
-lystr_multifree(lystr* str, size_t amnt);
+lystr_multifree(lystr* str, size_t rlen);
 
 void
 lystr_free(lystr* str);
@@ -115,12 +140,12 @@ lystr_free(lystr* str);
 
 #endif // LYSTR_H_
 
-//~ SEGMENT: STRUCT AND DECLARATION
+//~ SEGMENT: IMPLEMENTATIONS
 #ifdef LYSTR_IMPL_
 
 #if defined(LYSTRC_USEARENA) || defined(LYC_USEARENA)
 
-#else // !LYSTRC_USEARENA || !LYC_USEARENA
+#else // LYSTRC_USEARENA || LYC_USEARENA
 
 lystr
 lystr_new(const char* s){
@@ -153,7 +178,6 @@ lystr_newlen(const char* s, size_t len){
 
 lystr
 lystr_fromstr(lystr* str, size_t toffset, size_t tcount){
-	fprintf(stderr, "FROM STR: %lu %lu %lu\n", tcount, toffset, str->cap);
 	if (toffset >= str->cap) return (lystr) {0};
 	lystr ret = {0, .count = tcount, .offset = toffset, .cap = str->cap};
 	
@@ -192,7 +216,6 @@ lystrTrim(lystr* str){
 		
 		return;
 	}else{
-		fprintf(stderr, "SMOLLLL TRIMMM\n");
 		while (str->count && isspace(*(str->str.sml + str->offset)))
 			lystrSlices(str, 1, 0);
 		
@@ -204,17 +227,11 @@ lystrTrim(lystr* str){
 	
 	/* 
 	int i = 0;
-	fprintf(stderr, "TRIM: %s, %c\n", data);
-	
 	while(str->count && isspace(data[i])){
-		fprintf(stderr, "CALL TRIM LEFT\n");
 		lystrSlices(str, 1, 0);
 		++i;
 	}
 	
-	fprintf(stderr, "TEST: %s\n", data + str->count);
-	while(str->count && isspace(data[str->count - 1])){
-		fprintf(stderr, "CALL TRIM RIGHT\n");
 		lystrSlices(str, 0, 1);
 	} */
 }
@@ -234,7 +251,6 @@ lystrSplit(lystr* str, char sep){
 		return (lystr){0}; // return 0, and revert change from str
 	}
 	
-	fprintf(stderr, "SPLIT RET: tcount: %d\n", fallbackcnt - str->offset);
 	lystr ret = lystr_fromstr(str, str->offset + 1, fallbackcnt - str->offset - 1); // count is with \0
 	
 	str->count = str->offset;
@@ -244,12 +260,31 @@ lystrSplit(lystr* str, char sep){
 
 
 lystr
-lystrSplitR(lystr* str, char sep, char p){
+lystrSplitR(lystr* str, char sep){
+	char* data = lystr_access(str);
+	size_t fallbackoff = str->offset, fallbackcnt = str->count;
+	
+	while(str->count && data[str->offset] != sep){
+		lystrSlices(str, 1, 0);
+	}
+	
+	if (str->count == 0) {
+		str->offset = fallbackoff;
+		str->count = fallbackcnt;
+		return (lystr){0}; // return 0, and revert change from str
+	}
+	
+	lystr ret = lystr_fromstr(str, fallbackoff, str->offset); // count is with \0
+	lystrSlices(str, 1, 0);
+	return ret;
 }
 
 
 lystr*
-lystrSplitMulti(lystr* str, char sep, size_t rlen){
+lystrSplitMulti(lystr* str, char sep, size_t* rlen){
+	/// WHAT THIS DO:
+	/// 1. LOCATE ALL (sep)
+	/// 2. 
 }
 
 void
@@ -261,6 +296,6 @@ lystr_free(lystr* str){
 	if (str->islong)
 		LYSTRC_FREE(str->str.lng); // TODO(KillingWhales) LYSTR_FREE
 }
-#endif // LYC_USEARENA || LYSTRC_USEARENA
+#endif // !LYC_USEARENA || !LYSTRC_USEARENA
 
 #endif // LYSTR_IMPL_
