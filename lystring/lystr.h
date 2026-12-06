@@ -27,7 +27,7 @@
 
 //~ SEGMENT: PRELUDE
 
-#if (__STDC_VERSION__ <= 199900l)
+#if !defined(__STDC_VERSION__) && (__STDC_VERSION__ <= 199901L)
 #error "lyra library can only be used on std c >= 99"
 #endif
 
