@@ -3,9 +3,8 @@
 //        and written length with offset values.
 
 //~ NOTE(KillingWhales): Next To Do
-// PART(KillingWhales): Implementation Function
+// TODO(KillingWhales): Split Multi Implementation
 // TODO(KillingWhales): Macros Config Tambahan serta standarisasi macros config
-// TODO(KillingWhales): Test On Windows and cpp compilers
 //~ END OFNOTE(KillingWhales) (30-09-2026)
 
 
